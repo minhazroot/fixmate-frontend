@@ -12,3 +12,9 @@ Stripe: POST /api/payments/webhook — signature verification, raw body, idempot
 Suggested structure: src/config, src/models, src/routes, src/controllers, src/services, src/middlewares, src/validators, src/utils. Express returns JSON; Next.js renders views.
 
 Role and ownership are always verified server-side. Do not accept owner email, final charge, approval status or role from untrusted payloads. Use atomic conditional job transitions, unique active-booking constraint, one payment per booking and checkout session reuse/locking to prevent duplicate charges. Verify Stripe amount, currency and metadata. Use a common payment finalization function for verify and webhook. Keep four business collections (BetterAuth auxiliary collections excluded).
+
+## V2 optional feature API proposals
+PATCH /api/bookings/:id/review (customer, owns paid booking, one review, integer 1–5 and short text); GET /api/services/:id/reviews (public, only paid reviews).
+POST /api/subscriptions/create-checkout-session (technician); signed Stripe webhook applies plan only after verified subscription payment; enforce free listing cap on server. Subscription pricing and schema extensions need agreement before implementation.
+GET /api/payments/:id/invoice (customer owner; return real verified invoice, never trust client amount).
+Store statusHistory on booking; append paid event during verified payment finalization, keeping paymentStatus separate.

@@ -1,0 +1,1 @@
+import {Suspense} from 'react'; import {PaymentPage} from '@/components/payment'; export default function Page(){return <Suspense fallback={<div className="container section skeleton"/>}><PaymentPage kind="preview"/></Suspense>}

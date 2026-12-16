@@ -1,1 +1,1 @@
-import Link from 'next/link'; export default function Page(){return <section className="container section"><div className="panel empty"><h1>Payment cancelled</h1><p>No payment records were changed. You can try again from My Bookings.</p><Link href="/dashboard/customer/bookings" className="btn primary">Back to My Bookings</Link></div></section>}
+import {Suspense} from 'react'; import {PaymentPage} from '@/components/payment'; export default function Page(){return <Suspense fallback={<div className="container section skeleton"/>}><PaymentPage kind="cancel"/></Suspense>}
