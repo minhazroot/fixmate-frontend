@@ -10,7 +10,7 @@ export async function api<T>(path:string,options:RequestInit={},token?:string):P
  const headers=new Headers(options.headers);
  if(options.body&&!(options.body instanceof FormData))headers.set('Content-Type','application/json');
  if(token)headers.set('Authorization','Bearer '+token);
- const res=await fetch(API_URL+path,{...options,headers,credentials:'include',cache:'no-store'});
+ const timeout=AbortSignal.timeout(45000);const signal=options.signal?AbortSignal.any([options.signal,timeout]):timeout;let res:Response;try{res=await fetch(API_URL+path,{...options,signal,headers,credentials:'include',cache:'no-store'})}catch(e){if(options.signal?.aborted)throw e;throw new ApiError(0,timeout.aborted?'Request timed out. Please retry.':'Unable to reach FixMate API. Check your connection.')}
  const result=await res.json().catch(()=>null);
  if(!res.ok)throw new ApiError(res.status,result?.errors?.map((e:{field:string;message:string})=>e.field+': '+e.message).join('; ')||result?.message||'Request failed ('+res.status+')');
  return result as T;
@@ -20,8 +20,8 @@ export function sessionUser():Promise<User>{
  return pending;
 }
 export async function privateApi<T>(path:string,options:RequestInit={}):Promise<T>{
- if(!accessToken||Date.now()>=expiresAt)await sessionUser();
- try{return await api<T>(path,options,accessToken)}catch(e){if(!(e instanceof ApiError)||e.status!==401)throw e;await sessionUser();return api<T>(path,options,accessToken)}
+ const epoch=authEpoch;if(!accessToken||Date.now()>=expiresAt)await sessionUser();if(epoch!==authEpoch)throw new ApiError(401,"Session changed");
+ try{return await api<T>(path,options,accessToken)}catch(e){if(!(e instanceof ApiError)||e.status!==401||epoch!==authEpoch)throw e;await sessionUser();if(epoch!==authEpoch)throw new ApiError(401,"Session changed");return api<T>(path,options,accessToken)}
 }
 export const json=(method:string,body?:unknown):RequestInit=>({method,...(body===undefined?{}:{body:JSON.stringify(body)})});
 export async function uploadImage(file:File){if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)throw new Error('Choose a JPEG, PNG or WebP image under 5 MB.');const body=new FormData();body.append('image',file);return (await privateApi<{url:string}>('/api/uploads/image',{method:'POST',body})).url}
