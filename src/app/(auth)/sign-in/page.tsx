@@ -1,0 +1,1 @@
+import {Suspense} from 'react'; import {Auth} from '@/components/auth'; export default function Page(){return <Suspense fallback={<div className="container section skeleton"/>}><Auth signup={false}/></Suspense>}

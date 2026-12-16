@@ -1,0 +1,1 @@
+import Link from 'next/link'; export default function NotFound(){return <main className="container section empty"><img width="260" src="/repair-6.svg" alt="Repair illustration"/><h1>404 — This page needs a fix.</h1><p>The page you requested is not available.</p><Link href="/" className="btn primary">Back to home</Link></main>}
