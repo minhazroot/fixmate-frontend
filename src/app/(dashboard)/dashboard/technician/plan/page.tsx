@@ -1,1 +1,2 @@
-import {TechnicianPlan} from '@/components/plan';export default function Page(){return <TechnicianPlan/>}
+import {redirect} from 'next/navigation';
+export default function Page(){redirect('/dashboard/technician')}

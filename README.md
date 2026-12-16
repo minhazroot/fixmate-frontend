@@ -1,73 +1,53 @@
-# FixMate Frontend V2 (0.2.0)
+# FixMate — Frontend V3
+Assignment 9 — Category 006. A role-based device and appliance repair marketplace. V3 preserves the V2 original design and replaces browser-only mock business data with real Express APIs, BetterAuth sessions, JWT authorization, Stripe test checkout, and ImgBB via the backend. Only the theme preference is stored locally.
 
-Assignment 9 — Category 006. This is a complete updated copy of the V1 frontend, not a patch. Keep V1 as a backup. No file-by-file copying is necessary.
-
-## Run on Windows (Node 22)
-
-Extract the ZIP. Open the extracted `fixmate-client-v2` folder in VS Code.
-
-```cmd
+## Install / update on Windows
+1. Keep your existing client Git repository and its .git directory. Back it up. Extract this ZIP.
+2. Copy the V3 files into the existing frontend repo (exclude .git, node_modules, .next, and keep your .env.local; remove the unused old src/components/plan.tsx and V2-CHECKLIST.md). Alternatively run the extracted folder independently, but preserve history when submitting.
+3. Keep Express running on port 5000. Backend V1 is compatible; V1.1 is recommended for rating summaries and demo image URL refresh. In the frontend terminal:
+```powershell
 npm ci
-copy .env.example .env.local
+Copy-Item .env.example .env.local
 npm run dev
 ```
+If .env.local already exists, edit it instead of overwriting. Set NEXT_PUBLIC_API_URL=http://localhost:5000. Open http://localhost:3000 (use the exact hostname localhost on both). Stop the old frontend so port 3000 is free. Backend CLIENT_ORIGIN must be http://localhost:3000.
 
-For PowerShell use `Copy-Item .env.example .env.local` instead of `copy`.
-Open http://localhost:3000. If V1 is running, stop it using Ctrl+C first.
-Keep any previous Git history by copying the V2 source into the existing client repository, excluding its .git directory; review changes before committing. Do not copy node_modules or .next.
+## Accounts
+Use **your own configured backend .env values**, not the old V2 Demo123 password. Seeded customer: customer@fixmate.demo. Technicians: technician@fixmate.demo and nadia@fixmate.demo. All three use your DEMO_PASSWORD. Admin uses your ADMIN_EMAIL / ADMIN_PASSWORD. Do not put database, Stripe, BetterAuth or JWT secrets into a frontend environment file. Add dedicated examiner demo credentials and the final live URL to this README before submission. Live URL: not deployed yet.
+Client repo: https://github.com/minhazroot/fixmate-frontend
+Server repo: https://github.com/minhazroot/fixmate-backend
 
-To test a production build:
+## Features
+- Home fetches six newest approved available services; category links and server search/filter/sort/pagination use URL query parameters.
+- Server-rendered service details use actual technician profile and public paid reviews; unavailable IDs show the custom not-found UI.
+- BetterAuth signup/sign-in/sign-out; session cookie restored on reload, 15-minute JWT in memory, refresh once on 401. Dashboard role guards and protected backend API.
+- Customer request validation, cancellation confirmation, current status timeline, payment history, Stripe Checkout and success-page verified receipt, paid-only review.
+- Technician service add/edit/delete/availability and ImgBB upload, pending approval after edit, requests status transition and completion amount.
+- Admin user role changes, service approvals, job monitoring, transaction history and total revenue.
+- Shared profile update and avatar, dark mode, reusable stats/chart, skeleton/empty/error screens, toasts, mobile sidebar.
+- Optional: reviews (V1.1 adds card averages), timeline, server pagination, dark mode + browser Print / Save as PDF invoice. No Pro subscription; old plan URL redirects to dashboard. No Google login; optional.
+
+## Local acceptance test (real API)
+1. Open home and browse. Verify 12 seeded services, category selection, price sort and page reload.
+2. Register new Customer and Technician separately. Verify role dashboards, sign out, sign in, refresh protected route. Try entering a different role's route.
+3. As a technician add a service with image. As admin approve it. As customer request it, reject duplicate active request.
+4. As technician accept -> start -> complete at a positive final amount. Check customer dashboard with Refresh data or reload.
+5. As customer pay the completed unpaid job in Stripe sandbox. Use test card 4242 4242 4242 4242, future date and test CVC. Verify successful receipt, paid status, transaction history, no duplicated record on success refresh. Review one time and print the invoice.
+6. Test profile photo upload, admin role update for a user with no active/unpaid bookings, availability toggles, filter and mobile layout. Never use actual card details.
+
+## Deployment
+Deploy Express and Next separately. Set server BETTER_AUTH_URL to its HTTPS URL and CLIENT_ORIGIN to exact frontend HTTPS origin (no trailing slash). Backend reads these for origin allowlists and Stripe redirect URLs. Run npm ci / npm run build / npm start on Express; use Node 22+. Add Stripe test-mode webhook URL on Express: /api/payments/webhook with checkout.session.completed and checkout.session.async_payment_succeeded; set production signing secret. Webhook remains a direct backend route.
+For separate sites, deploy Next with NEXT_PUBLIC_API_URL=/api-proxy, BACKEND_URL=https://your-backend.example.com, CLIENT_ORIGIN=https://your-frontend.example.com. This same-origin Next route forwards browser API requests and cookies to Express; it is not a substitute for server role validation. Direct local URL is default. Rebuild Next after changing NEXT_PUBLIC variables. Production cookie and proxy behavior must be tested on real deployed URLs. Seeded images use frontend public assets; rerun V1.1 demo seed after changing CLIENT_ORIGIN to refresh original seed asset URLs.
+Replace placeholder project contact info and social handles. Add real URLs and demo credentials to README. Do not publish .env or .env.local. Maintain 20 genuine client and 12 genuine server commits separately, no fabricated retroactive milestones.
+
+## Verification
 ```sh
 npm run typecheck
 npm run build
 npm start -- --port 3100
+node tests/smoke.mjs
 ```
-In another terminal, run `node tests/smoke.mjs`.
+The route smoke script uses port 3100 by default. Optionally set FIXMATE_TEST_SERVICE_ID to an existing approved service. The supplied isolated mock-api.py/browser-fixture.py are optional developer test fixtures; **never** deploy them, and stop actual Express before running the fixture at port 5000. Mock fixture intentionally does not represent actual security or payments. Browser test requires Python Playwright and a working Chromium binary. Browser execution was blocked in authoring environment because Chromium binary is missing. Real MongoDB, Stripe, ImgBB and browser end-to-end flows require local acceptance testing; no actual production deployment performed.
 
-## Demo accounts (not real authentication)
-
-| Role | Email |
-|---|---|
-| Customer | customer@fixmate.demo |
-| Technician | technician@fixmate.demo |
-| Technician 2 | nadia@fixmate.demo |
-| Admin | admin@fixmate.demo |
-
-Shared demo password: `Demo123`. Use quick demo access at /sign-in if preferred. Demo signup validates the password but does not store it. Use fictional information only. This release uses its own browser storage namespace so older V1 sample data will not override the V2 visuals and records. Clearing site data resets demo state.
-
-## What changed in V2
-
-- Original AI-generated photography: hero and 7 repair category service photos. All images are bundled locally, no external image links required. They are illustrative stock-style imagery, not photographs of actual registered FixMate providers.
-- Polished responsive layout, shared public navbar/footer on auth pages, consistent buttons/status badges, reduced motion support.
-- Native accessible confirmation dialogs replacing window.confirm for cancellation, rejection and deletion; native dialogs for request/edit/complete flows.
-- Booking service thumbnails, user avatar/fallback initials in admin and technician summaries.
-- Improved date/phone/address/price/profile validation, safer redirect handling, pagination bounds, storage failure handling.
-- Paid demo bookings can be rated once; service cards and details display reviews and average ratings.
-- Technician plan preview and demo Pro badges (no Stripe subscription charge or plan change; pricing remains unspecified).
-- Payment preview, cancel, and receipt screens; customer-only demo route guards. Payment receipt is displayed only for a matching stored sample paid session. Checkout remains disconnected.
-- Print / Save as PDF invoice for existing demo payments; this uses the browser's print dialog, not direct generated PDF download.
-- Dark mode, existing timeline progress display, role-based dashboard stats, all original 21 page URLs plus two optional preview URLs.
-- Lockfile, typecheck, production build and HTTP route/asset smoke test.
-
-## Test results and limitations
-
-- Dependencies installed successfully; TypeScript typecheck PASS.
-- Next.js 15.5.31 production build PASS (Node 24 environment; user has Node 22).
-- HTTP checks for all 23 page URLs, unknown-route HTTP 404, and 8 WebP assets PASS.
-- Validation and connected demo fixture smoke tests PASS.
-- Interactive browser test could not run because the local Chromium executable is missing. Visual layout, client interaction, and accessibility need further browser verification on the user's PC.
-- Invalid service IDs show a client-side service-not-found state; a true HTTP 404 for unavailable service documents needs backend lookup.
-- Contact information and social accounts are placeholders; replace with project contact information before deployment.
-- UI uses custom Tailwind/CSS and a small shadcn-style component foundation, not a complete shadcn CLI-generated library.
-
-## Not production-ready: Backend phase
-
-BetterAuth is installed but not integrated. All user sessions, bookings, CRUD, role changes, approval, ratings, and searching are local demo data, not secure or server-authorized. Stripe and ImgBB are not connected. The API helper and BACKEND-CONTRACT.md are scaffolding only. Set `NEXT_PUBLIC_DEMO_MODE=false` to display an integration-required screen; do not deploy fake authentication or demo transactions as real functionality.
-
-Next phase: separate Express MVC backend with MongoDB Native Driver, BetterAuth, JWT role/ownership middleware, server filtering/sorting/pagination, atomic lifecycle rules, prevention of simultaneous active requests, Stripe Checkout/verification/webhook/idempotency, and ImgBB uploads. Exactly four business collections, plus BetterAuth-owned auth collections. Implement persistent timeline history, real Pro subscription and free-listing limit, and server-backed ratings/invoices. Configure CORS/trusted origins and deploy only after real integration tests.
-
-No live URL or repository link exists in this package. Assignment requires 20 meaningful client commits and 12 server commits; commit genuine milestones to your own repositories. Demo credentials above are not production credentials.
-
-## Packages
-
-Next.js, React, React DOM, TypeScript, Tailwind CSS, Tailwind PostCSS, Lucide React, Sonner, BetterAuth (dependency only), clsx, tailwind-merge, Radix Slot, class-variance-authority, PostCSS, Node/React types.
+## npm packages
+Next.js, React/React DOM, TypeScript, Tailwind CSS/PostCSS, Sonner, Lucide React, BetterAuth dependency (server protocol used by frontend), Radix Slot, clsx, tailwind-merge, class-variance-authority, Node/React types. UI includes custom CSS and shadcn-style base components. Original illustrative photos included.

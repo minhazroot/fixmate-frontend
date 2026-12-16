@@ -1,3 +1,3 @@
-export function localDate(){const d=new Date();return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')}
+export function localDate(){const parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dhaka',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());return ['year','month','day'].map(k=>parts.find(p=>p.type===k)?.value).join('-')}
 export function validPhone(s:string){return /^[+()\d\s-]+$/.test(s)&&s.replace(/\D/g,'').length>=7&&s.replace(/\D/g,'').length<=15}
 export function safeReturn(value:string|null,fallback:string){if(!value||!value.startsWith('/')||value.startsWith('//')||value.includes('\\')||/[\u0000-\u001f]/.test(value))return fallback;try{const u=new URL(value,'https://fixmate.example');return u.origin==='https://fixmate.example'&&!['/sign-in','/sign-up'].includes(u.pathname)?u.pathname+u.search+u.hash:fallback}catch{return fallback}}
